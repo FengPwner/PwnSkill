@@ -1,6 +1,7 @@
 ---
 name: pwn-skill
 description: "渗透测试执行框架。当用户要求渗透测试、漏洞评估、安全审计，或提到扫描、利用验证、报告时使用。"
+license: MIT
 ---
 
 # Pwn Skill
