@@ -1,10 +1,10 @@
 # PwnSkill
 
-一个面向授权渗透测试的 AI Agent Skill，封装渗透测试方法论、工作流程与硬性约束。
+一个面向授权渗透测试的 AI Agent Skill，封装了完整渗透测试方法论、工作流程、检查清单与报告模板。
 
 ## 简介
 
-PwnSkill 是一个遵循 Agent Skills 规范的 AI Skill。安装后，AI 助手可在用户发起渗透测试、漏洞评估、安全审计等任务时自动加载本 Skill，按照标准化的流程执行信息收集、漏洞验证与报告输出。
+PwnSkill 是一个遵循 Agent Skills 规范的 AI Skill。安装后，AI 助手可在用户发起渗透测试、漏洞评估、安全审计等任务时自动加载本 Skill，按照标准化的流程执行范围确认、信息收集、漏洞识别、验证利用与报告输出。
 
 ## 使用前提
 
@@ -13,11 +13,11 @@ PwnSkill 是一个遵循 Agent Skills 规范的 AI Skill。安装后，AI 助手
 ## 安装
 
 ```bash
-# 使用 GitHub CLI（需先安装 gh 并登录）
+# 安装最新版
 gh skill install FengPwner/PwnSkill
 
-# 或手动克隆
-git clone https://github.com/FengPwner/PwnSkill.git
+# 锁定到 v1.1.0
+gh skill install FengPwner/PwnSkill pwn-skill --pin v1.1.0
 ```
 
 安装后，将仓库根目录作为 Skill 目录放入你的 AI 工具所支持的加载路径中。
@@ -31,27 +31,44 @@ git clone https://github.com/FengPwner/PwnSkill.git
 ```
 
 AI 会自动加载 PwnSkill，按以下流程推进：
-1. 确认测试范围与时间窗口
-2. 信息收集（子域、端口、指纹）
-3. 漏洞验证（独立复现扫描器发现）
-4. 输出报告（PoC、影响、修复建议）
+1. 范围确认（目标、时间窗口、禁止操作）
+2. 信息收集（子域、端口、指纹、目录与参数）
+3. 漏洞识别（按 Web/服务/API 分流检查）
+4. 漏洞验证（独立复现扫描器发现）
+5. 利用与权限提升（最小必要原则）
+6. 输出报告（PoC、影响、修复建议）
 
-## 硬性约束
-
-- 禁止破坏性利用（不拖库、不加密、不删除数据）
-- 扫描器输出必须经独立复现验证后才可写入报告
-- 关键发现（如 RCE、凭据泄露）须立即报告
-- 密码喷洒前须先测试账户锁定策略
-
-## 文件结构
+## 目录结构
 
 ```
 pwn-skill/
-├── SKILL.md          # 核心：AI 指令与工作流
-└── README.md         # 本文件
+├── SKILL.md                             # 核心：AI 指令与工作流
+├── references/
+│   ├── recon-checklist.md               # 信息收集检查清单
+│   ├── web-vuln-checklist.md            # Web 漏洞检查清单
+│   ├── service-vuln-checklist.md        # 网络服务检查清单
+│   ├── post-exploitation.md             # 后渗透与提权清单
+│   └── payload-guide.md                 # 验证级 Payload 参考
+└── assets/
+    └── report-template.md               # 渗透测试报告模板
 ```
 
-后续可按需添加 `scripts/`（辅助脚本）、`references/`（详细参考文档）、`assets/`（模板资源）等目录。
+## 核心特性
+
+- **分阶段工作流**：从范围确认到报告输出的 6 阶段 SOP
+- **按需加载**：详细检查项拆到 `references/`，不占用常驻上下文
+- **工具速查**：内置常用渗透工具与阶段映射表
+- **报告模板**：标准化输出格式，可直接套用
+- **隔离执行**：默认通过 `docker exec kali-pentest` 在容器内执行命令
+
+## 硬性约束
+
+- 禁止破坏性利用（不拖库、不加密、不删除数据、不 DoS）
+- 扫描器输出必须经独立复现验证后才可写入报告
+- 关键发现（如 RCE、凭据泄露）须立即报告
+- 密码喷洒前须先测试账户锁定策略
+- 敏感数据在报告中脱敏
+- 不建立未授权持久化
 
 ## 授权与法律声明
 
